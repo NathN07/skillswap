@@ -10,9 +10,14 @@ export default function NotFound() {
       </div>
       <div className="empty-state">
         <p>We could not find that page in the SkillSwap timebank.</p>
-        <Link to="/" className="btn btn-primary">
-          Return to landing page
-        </Link>
+        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link to="/home" className="btn btn-primary">
+            Go to SkillSwap home
+          </Link>
+          <Link to="/" className="btn">
+            About SkillSwap
+          </Link>
+        </div>
       </div>
     </div>
   );

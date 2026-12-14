@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../store.jsx';
-import { getOpenSlots } from '../engine.js';
+import { getBalance, getOpenSlots } from '../engine.js';
 import PunchCard from '../components/PunchCard.jsx';
 import DotCost from '../components/DotCost.jsx';
 
@@ -63,10 +63,14 @@ function StepMark({ step }) {
 }
 
 export default function LandingPage() {
-  const { state, activeMember, activeBalance } = useStore();
+  const { state, activeMember, activeBalance, isGoogleSignedIn } = useStore();
 
   const memberById = new Map(state.members.map((m) => [m.id, m]));
   const [now] = useState(() => Date.now());
+
+  const selfMember = state.members.find((m) => m.isSelf) || null;
+  const selfFirstName = selfMember ? selfMember.name.trim().split(/\s+/)[0] : '';
+  const selfHours = selfMember ? getBalance(state, selfMember.id) : activeBalance;
 
   const upcomingSlots = state.offers
     .flatMap((offer) =>
@@ -112,6 +116,16 @@ export default function LandingPage() {
             A community timebank where every member starts with ten hours on their punch card,
             books open mentor sessions, and earns time back by teaching.
           </p>
+          {isGoogleSignedIn && selfMember && (
+            <p className="hero-welcome">
+              Welcome,{' '}
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700 }}>
+                {selfFirstName}
+              </span>
+              . You have <span className="mono">{selfHours}</span>{' '}
+              {selfHours === 1 ? 'hour' : 'hours'} left.
+            </p>
+          )}
           <div className="hero-actions">
             <Link to="/marketplace" className="btn btn-primary">
               Browse marketplace

@@ -525,3 +525,48 @@ test('200-action seeded random sequence preserves ledger reconciliation', () => 
 });
 
 console.log(`\nAll ${passed} engine tests passed.`);
+
+// 22. Signed-in self member ("u-test") starts with 10, books, hosts, and reconciles
+test('Self member (u-test, isSelf: true) starts with 10, books, hosts, and reconciles', () => {
+  const base = createSeedState(BASE_NOW);
+  const selfMember = { id: 'u-test', name: 'Test User', avatar: 'TU', isSelf: true };
+  let state = {
+    ...base,
+    activeMemberId: 'u-test',
+    members: [selfMember, ...base.members],
+  };
+
+  assert.equal(getBalance(state, 'u-test'), 10);
+  assertLedgerReconciles(state);
+
+  // Book a 3-credit offer (off-1, slot-1-5h) -> balance 7
+  const bookRes = bookSlot(state, 'u-test', 'off-1', 'slot-1-5h', BASE_NOW);
+  assert.equal(bookRes.ok, true);
+  state = bookRes.state;
+  assert.equal(getBalance(state, 'u-test'), 7);
+  assertLedgerReconciles(state);
+
+  // Create an offer as u-test and have demo member m2 book it
+  const offerRes = createOffer(
+    state,
+    'u-test',
+    {
+      title: 'Self Member Workshop',
+      category: 'Programming',
+      level: 'Beginner',
+      durationMin: 30,
+      cost: 2,
+      slots: [BASE_NOW + 6 * HOUR_MS],
+    },
+    BASE_NOW
+  );
+  assert.equal(offerRes.ok, true);
+  state = offerRes.state;
+
+  const demoBook = bookSlot(state, 'm2', offerRes.offer.id, offerRes.offer.slots[0].id, BASE_NOW);
+  assert.equal(demoBook.ok, true);
+  state = demoBook.state;
+
+  assert.equal(getBalance(state, 'm2'), 8);
+  assertLedgerReconciles(state);
+});

@@ -1601,3 +1601,129 @@ a:hover {
   gap: 0.65rem;
   font-size: 0.88rem;
 }
+
+/* =========================================================
+   IntroPage (Standalone /) & Cloud Sync Status Chip
+   ========================================================= */
+.intro-shell {
+  min-height: 100vh;
+  background-color: var(--paper);
+}
+
+.intro-container {
+  padding-top: 2rem;
+  padding-bottom: 3.5rem;
+}
+
+.intro-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  margin-bottom: 2.25rem;
+}
+
+.intro-kicker {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pine);
+  margin-bottom: 0.35rem;
+}
+
+.intro-note {
+  font-size: 0.88rem;
+  color: var(--ink);
+  max-width: 52ch;
+  margin: 0;
+}
+
+.intro-modules-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.4rem 1.15rem;
+}
+
+.intro-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.intro-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.94rem;
+}
+
+.sync-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.sync-chip--saved {
+  border-color: var(--pine);
+  color: var(--pine);
+}
+
+.sync-chip--saving {
+  border-color: var(--ochre);
+  color: var(--ink);
+}
+
+.sync-chip--offline {
+  border-color: var(--rule);
+  color: var(--ink);
+}
+
+.auth-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.mobile-topbar-meta {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--rule);
+}
+
+@media (min-width: 768px) {
+  .intro-hero {
+    grid-template-columns: 1.4fr auto;
+    gap: 2.25rem;
+  }
+
+  .intro-modules-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .intro-bottom-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.hero-welcome {
+  font-size: 1rem;
+  color: var(--pine);
+  margin: 0 0 1rem;
+  padding: 0.45rem 0.75rem;
+  background-color: var(--card);
+  border: 1px solid var(--pine);
+  border-radius: var(--radius);
+  display: inline-block;
+}

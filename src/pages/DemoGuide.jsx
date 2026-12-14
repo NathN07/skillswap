@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 
 export default function DemoGuide() {
-  const { state, setActiveMember } = useStore();
+  const { state, setActiveMember, isGoogleSignedIn, signInWithGoogle } = useStore();
   const navigate = useNavigate();
   const [checked, setChecked] = useState({});
 
   const memberName = (id) => state.members.find((m) => m.id === id)?.name || id;
   const offerTitle = (id) => state.offers.find((o) => o.id === id)?.title || id;
+  const selfMember = state.members.find((m) => m.isSelf);
 
   const off1 = offerTitle('off-1'); // React Hooks & State Architecture (cost 3, mentor m2)
   const off2 = offerTitle('off-2'); // Editorial Typography & Grid Systems (mentor m4)
@@ -20,6 +21,15 @@ export default function DemoGuide() {
   const seedPast2 = state.bookings.find((b) => b.id === 'SS-208B4');
 
   const scenarios = [
+    {
+      id: 's0',
+      scenario: '0. Sign in with Google to get your own member',
+      memberDisplay: selfMember ? `You: ${selfMember.name}` : 'Your Google account',
+      target: 'Your personal 10-credit wallet & punch card',
+      action: 'Click "Sign in with Google" in the sidebar or top bar',
+      expected: 'Signed-in users get 10 starting credits and their own wallet.',
+      isGoogleRow: true,
+    },
     {
       id: 's1',
       scenario: '1. Book with 10 credits gives balance 7',
@@ -206,18 +216,40 @@ export default function DemoGuide() {
                     {row.scenario}
                   </label>
                 </td>
-                <td data-label="Demo member">{memberName(row.memberId)}</td>
+                <td data-label="Demo member">
+                  {row.memberDisplay || memberName(row.memberId)}
+                </td>
                 <td data-label="Offer / session">{row.target}</td>
                 <td data-label="Where to click">{row.action}</td>
                 <td data-label="Expected result">{row.expected}</td>
                 <td data-label="Action">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => handleSwitch(row.memberId, row.route)}
-                  >
-                    Switch to this member
-                  </button>
+                  {row.isGoogleRow ? (
+                    isGoogleSignedIn && selfMember ? (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => handleSwitch(selfMember.id, '/wallet')}
+                      >
+                        Switch to this member
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={signInWithGoogle}
+                      >
+                        Sign in with Google
+                      </button>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => handleSwitch(row.memberId, row.route)}
+                    >
+                      Switch to this member
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

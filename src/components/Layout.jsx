@@ -1,5 +1,5 @@
 import { NavLink, Link } from 'react-router-dom';
-import { useStore } from '../store.jsx';
+import { resolveUserName, useStore } from '../store.jsx';
 
 function NavIcon({ name }) {
   const props = {
@@ -59,25 +59,42 @@ const NAV_ITEMS = [
   { to: '/mentor', label: 'Mentor Desk', icon: 'mentor' },
 ];
 
+function getSyncLabel(syncStatus) {
+  if (syncStatus === 'saved') return 'Saved to cloud';
+  if (syncStatus === 'saving') return 'Saving...';
+  return 'Offline, saved on this device';
+}
+
 export default function Layout({ children }) {
   const {
     state,
     activeMember,
     activeBalance,
     setActiveMember,
-    toasts,
-    dismissToast,
     resetDemo,
+    syncStatus,
+    isFirebaseConfigured,
+    isGoogleSignedIn,
+    authUser,
+    signInWithGoogle,
+    signOutGoogle,
   } = useStore();
 
   const filledMini = Math.min(10, Math.max(0, activeBalance));
+  const syncLabel = getSyncLabel(syncStatus);
+  const signedInName = isGoogleSignedIn ? resolveUserName(authUser) : '';
+
+  const orderedMembers = [
+    ...state.members.filter((m) => m.isSelf),
+    ...state.members.filter((m) => !m.isSelf),
+  ];
 
   return (
     <div className="app-shell">
       {/* Desktop Left Spine Navigation */}
       <aside className="spine-nav" aria-label="Primary navigation">
         <div className="spine-top">
-          <Link to="/" className="brand-link">
+          <Link to="/home" className="brand-link">
             <span className="brand-wordmark">SkillSwap</span>
             <span className="brand-sub">Timebank</span>
           </Link>
@@ -107,9 +124,9 @@ export default function Layout({ children }) {
               value={activeMember.id}
               onChange={(e) => setActiveMember(e.target.value)}
             >
-              {state.members.map((m) => (
+              {orderedMembers.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.name} ({m.avatar})
+                  {m.isSelf ? `You: ${m.name}` : `${m.name} (${m.avatar})`}
                 </option>
               ))}
             </select>
@@ -132,6 +149,25 @@ export default function Layout({ children }) {
             </div>
           </div>
 
+          <div className={`sync-chip sync-chip--${syncStatus}`} aria-live="polite">
+            {syncLabel}
+          </div>
+
+          {isGoogleSignedIn ? (
+            <div className="auth-box">
+              <span className="field-label">Signed in as {signedInName}</span>
+              <button type="button" className="btn btn-sm" onClick={signOutGoogle}>
+                Sign out
+              </button>
+            </div>
+          ) : (
+            isFirebaseConfigured && (
+              <button type="button" className="btn btn-sm" onClick={signInWithGoogle}>
+                Sign in with Google
+              </button>
+            )
+          )}
+
           <NavLink
             to="/guide"
             className={({ isActive }) => `spine-link${isActive ? ' active' : ''}`}
@@ -148,7 +184,7 @@ export default function Layout({ children }) {
       {/* Mobile Top Bar */}
       <header className="mobile-topbar">
         <div className="mobile-topbar-left">
-          <Link to="/" className="brand-link">
+          <Link to="/home" className="brand-link">
             <span className="brand-wordmark">SkillSwap</span>
           </Link>
           <NavLink
@@ -169,12 +205,32 @@ export default function Layout({ children }) {
             value={activeMember.id}
             onChange={(e) => setActiveMember(e.target.value)}
           >
-            {state.members.map((m) => (
+            {orderedMembers.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name}
+                {m.isSelf ? `You: ${m.name}` : m.name}
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="mobile-topbar-meta">
+          <span className={`sync-chip sync-chip--${syncStatus}`} aria-live="polite">
+            {syncLabel}
+          </span>
+          {isGoogleSignedIn ? (
+            <span className="field-label">
+              Signed in as {signedInName}{' '}
+              <button type="button" className="link-btn" onClick={signOutGoogle}>
+                Sign out
+              </button>
+            </span>
+          ) : (
+            isFirebaseConfigured && (
+              <button type="button" className="link-btn" onClick={signInWithGoogle}>
+                Sign in with Google
+              </button>
+            )
+          )}
         </div>
       </header>
 
@@ -196,25 +252,6 @@ export default function Layout({ children }) {
           </NavLink>
         ))}
       </nav>
-
-      {/* Toast Notifications */}
-      {toasts.length > 0 && (
-        <div className="toast-stack" role="status" aria-live="polite">
-          {toasts.map((t) => (
-            <div key={t.id} className={`toast toast-${t.type}`}>
-              <span>{t.message}</span>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => dismissToast(t.id)}
-                aria-label="Dismiss notification"
-              >
-                Close
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
