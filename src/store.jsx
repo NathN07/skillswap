@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { load, save, clear } from './storage.js';
-import { createSeedState } from './seed.js';
+import { createSeedState, SCHEMA_VERSION } from './seed.js';
 import {
   bookSlot as engineBookSlot,
   cancelBooking as engineCancelBooking,
@@ -14,7 +14,15 @@ const StoreContext = createContext(null);
 
 function initState() {
   const saved = load();
-  if (saved && Array.isArray(saved.members) && Array.isArray(saved.offers)) {
+  const isValid =
+    saved &&
+    saved.schemaVersion === SCHEMA_VERSION &&
+    Array.isArray(saved.members) &&
+    saved.members.length > 0 &&
+    Array.isArray(saved.offers) &&
+    Array.isArray(saved.bookings) &&
+    Array.isArray(saved.ledger);
+  if (isValid) {
     return saved;
   }
   const seeded = createSeedState();
@@ -71,7 +79,10 @@ export function StoreProvider({ children }) {
   function cancelBooking(bookingId) {
     return runAction(
       (s) => engineCancelBooking(s, s.activeMemberId, bookingId),
-      (res) => `Cancelled ${res.booking.id}. Refunded ${res.refundAmount} credits.`
+      (res) =>
+        `Cancelled ${res.booking.id}. Refund: ${res.refundAmount} ${
+          res.refundAmount === 1 ? 'credit' : 'credits'
+        }.`
     );
   }
 

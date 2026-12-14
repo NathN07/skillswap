@@ -132,6 +132,13 @@ export default function Layout({ children }) {
             </div>
           </div>
 
+          <NavLink
+            to="/guide"
+            className={({ isActive }) => `spine-link${isActive ? ' active' : ''}`}
+          >
+            <span>Demo guide</span>
+          </NavLink>
+
           <button type="button" className="btn btn-sm" onClick={resetDemo}>
             Reset demo data
           </button>
@@ -140,10 +147,17 @@ export default function Layout({ children }) {
 
       {/* Mobile Top Bar */}
       <header className="mobile-topbar">
-        <Link to="/" className="brand-link">
-          <span className="brand-wordmark">SkillSwap</span>
-          <span className="brand-sub">Timebank</span>
-        </Link>
+        <div className="mobile-topbar-left">
+          <Link to="/" className="brand-link">
+            <span className="brand-wordmark">SkillSwap</span>
+          </Link>
+          <NavLink
+            to="/guide"
+            className={({ isActive }) => `mobile-guide-link${isActive ? ' active' : ''}`}
+          >
+            Demo guide
+          </NavLink>
+        </div>
 
         <div className="field-inline">
           <label htmlFor="mobile-member-picker" className="field-label">

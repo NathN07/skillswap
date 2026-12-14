@@ -81,6 +81,27 @@ export default function LandingPage() {
     .sort((a, b) => a.startTs - b.startTs)
     .slice(0, 6);
 
+  // Top 5 mentors by number of Completed sessions taught
+  const mentorStats = new Map();
+  for (const booking of state.bookings) {
+    if (booking.status !== 'Completed') continue;
+    const prev = mentorStats.get(booking.mentorId) || { count: 0, credits: 0 };
+    mentorStats.set(booking.mentorId, {
+      count: prev.count + 1,
+      credits: prev.credits + booking.cost,
+    });
+  }
+
+  const topMentors = Array.from(mentorStats.entries())
+    .map(([mentorId, stats]) => ({
+      mentorId,
+      name: memberById.get(mentorId)?.name || 'Member',
+      count: stats.count,
+      credits: stats.credits,
+    }))
+    .sort((a, b) => b.count - a.count || b.credits - a.credits)
+    .slice(0, 5);
+
   return (
     <div>
       {/* Asymmetric Hero + Lanyard Tag & PunchCard */}
@@ -147,6 +168,39 @@ export default function LandingPage() {
               </tbody>
             </table>
           </div>
+        )}
+      </section>
+
+      {/* Top Mentors Leaderboard */}
+      <section className="card" style={{ marginBottom: '2rem' }} aria-label="Top mentors">
+        <div className="card-header">
+          <h2 style={{ margin: 0 }}>Top mentors</h2>
+          <span className="field-label">By completed sessions taught</span>
+        </div>
+
+        {topMentors.length === 0 ? (
+          <div className="empty-state">
+            <p style={{ margin: 0 }}>
+              No completed mentoring sessions yet. Mark a past session completed in Mentor Desk.
+            </p>
+          </div>
+        ) : (
+          <ol className="leaderboard-list">
+            {topMentors.map((mentor, index) => (
+              <li key={mentor.mentorId} className="leaderboard-row">
+                <div className="leaderboard-left">
+                  <span className="leaderboard-rank">{index + 1}</span>
+                  <span style={{ fontWeight: 600 }}>{mentor.name}</span>
+                </div>
+                <div className="leaderboard-right">
+                  <span className="mono">
+                    {mentor.count} {mentor.count === 1 ? 'session' : 'sessions'}
+                  </span>
+                  <span className="badge badge-completed mono">+{mentor.credits} cr</span>
+                </div>
+              </li>
+            ))}
+          </ol>
         )}
       </section>
 

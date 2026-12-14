@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import DotCost from './DotCost.jsx';
@@ -29,6 +29,45 @@ export default function SlotPicker({ offer, mentorName, onClose }) {
   const [selectedSlotId, setSelectedSlotId] = useState(firstOpen ? firstOpen.id : '');
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+
+  const sheetRef = useRef(null);
+  const closeBtnRef = useRef(null);
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement;
+    closeBtnRef.current?.focus();
+
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && sheetRef.current) {
+        const focusables = sheetRef.current.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        previouslyFocused.focus();
+      }
+    };
+  }, [onClose]);
 
   // Group slots by calendar day
   const dayGroups = [];
@@ -68,7 +107,7 @@ export default function SlotPicker({ offer, mentorName, onClose }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-sheet">
+      <div className="modal-sheet" ref={sheetRef}>
         <div className="modal-header">
           <div>
             <h2 id="slot-picker-title" style={{ marginBottom: '0.2rem' }}>
@@ -80,6 +119,7 @@ export default function SlotPicker({ offer, mentorName, onClose }) {
             </div>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             className="btn btn-sm"
             onClick={onClose}

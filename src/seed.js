@@ -3,6 +3,7 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
 export const STARTING_CREDITS = 10;
+export const SCHEMA_VERSION = 1;
 
 export const CATEGORIES = [
   'Programming',
@@ -305,6 +306,7 @@ export function createSeedState(now = Date.now()) {
   ];
 
   return {
+    schemaVersion: SCHEMA_VERSION,
     activeMemberId: 'm1',
     members,
     offers,

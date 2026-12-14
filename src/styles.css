@@ -31,7 +31,13 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.55;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
 }
 
 h1,
@@ -75,14 +81,36 @@ a:hover {
 .mobile-topbar {
   background-color: var(--card);
   border-bottom: 1px solid var(--rule);
-  padding: 0.7rem 1rem;
+  padding: 0.6rem 0.85rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
   position: sticky;
   top: 0;
   z-index: 30;
+}
+
+.mobile-topbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.mobile-guide-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--pine);
+  text-decoration: underline;
+}
+
+.mobile-guide-link.active {
+  color: var(--ink);
 }
 
 .brand-link {
@@ -138,6 +166,7 @@ a:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-height: 48px;
   gap: 0.2rem;
   padding: 0.5rem 0.25rem;
   font-size: 0.74rem;
@@ -160,9 +189,10 @@ a:hover {
 
 .main-workspace {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  padding-bottom: 4.5rem; /* room for mobile bottom-bar */
+  padding-bottom: 5.5rem; /* room for mobile bottom-bar */
 }
 
 .container {
@@ -195,6 +225,7 @@ a:hover {
 .text-input {
   font-family: var(--font-body);
   font-size: 0.88rem;
+  min-height: 44px;
   color: var(--ink);
   background-color: var(--paper);
   border: 1px solid var(--rule);
@@ -216,6 +247,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  min-height: 44px;
   font-family: var(--font-body);
   font-size: 0.9rem;
   font-weight: 600;
@@ -265,8 +297,9 @@ a:hover {
 }
 
 .btn-sm {
-  font-size: 0.8rem;
-  padding: 0.32rem 0.65rem;
+  font-size: 0.82rem;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
 }
 
 .badge {
@@ -282,7 +315,7 @@ a:hover {
 
 .badge-booked {
   border-color: var(--ochre);
-  color: var(--ochre);
+  color: var(--ink);
   background-color: var(--card);
 }
 
@@ -723,8 +756,8 @@ a:hover {
 
 .departures-note {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--ochre);
+  font-size: 0.82rem;
+  color: var(--paper);
 }
 
 .departures-table {
@@ -747,7 +780,7 @@ a:hover {
 .departures-table td {
   padding: 0.55rem 0.5rem;
   border-bottom: 1px dashed rgba(216, 205, 184, 0.2);
-  color: var(--ochre);
+  color: var(--paper);
   vertical-align: middle;
 }
 
@@ -1361,7 +1394,7 @@ a:hover {
    ========================================================= */
 .btn-outline-own {
   background-color: transparent;
-  color: var(--ochre);
+  color: var(--ink);
   border-color: var(--ochre);
   box-shadow: none;
 }
@@ -1387,6 +1420,7 @@ a:hover {
   font-family: var(--font-body);
   font-size: 0.88rem;
   font-weight: 500;
+  min-height: 44px;
   padding: 0.42rem 0.85rem;
   background-color: var(--card);
   color: var(--ink);
@@ -1450,6 +1484,8 @@ a:hover {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   font-weight: 600;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0.25rem 0.5rem;
   background-color: var(--paper);
   color: var(--ink);
@@ -1518,4 +1554,50 @@ a:hover {
 .ledger-check-badge--err {
   border-color: var(--error);
   color: var(--error);
+}
+
+/* =========================================================
+   Top Mentors Leaderboard
+   ========================================================= */
+.leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.leaderboard-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.leaderboard-left {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.leaderboard-rank {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 40, "opsz" 48;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--pine);
+  min-width: 1.5rem;
+}
+
+.leaderboard-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.88rem;
 }

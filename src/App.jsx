@@ -6,6 +6,8 @@ import Marketplace from './pages/Marketplace.jsx';
 import Wallet from './pages/Wallet.jsx';
 import MySessions from './pages/MySessions.jsx';
 import MentorDesk from './pages/MentorDesk.jsx';
+import DemoGuide from './pages/DemoGuide.jsx';
+import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
   return (
@@ -18,6 +20,8 @@ export default function App() {
             <Route path="/wallet" element={<Wallet />} />
             <Route path="/sessions" element={<MySessions />} />
             <Route path="/mentor" element={<MentorDesk />} />
+            <Route path="/guide" element={<DemoGuide />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Layout>
       </HashRouter>
