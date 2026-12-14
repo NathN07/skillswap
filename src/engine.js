@@ -297,6 +297,19 @@ export function bookSlot(state, memberId, offerId, slotId, now = Date.now()) {
 }
 
 /**
+ * Preview cancellation refund amount and timing without mutating state.
+ * Full refund if cancelled >= 2 hours before start; otherwise floor(cost * 0.5).
+ */
+export function getRefundPreview(booking, now = Date.now()) {
+  const timeUntilStartMs = booking.startTs - now;
+  const isFullRefund = timeUntilStartMs >= REFUND_FULL_WINDOW_MS;
+  const refundAmount = isFullRefund
+    ? booking.cost
+    : Math.floor(booking.cost * 0.5);
+  return { refundAmount, isFullRefund, timeUntilStartMs };
+}
+
+/**
  * Cancel an active Booked session.
  * Full refund if cancelled >= 2 hours before start; otherwise floor(cost * 0.5).
  */
@@ -319,11 +332,7 @@ export function cancelBooking(state, memberId, bookingId, now = Date.now()) {
   }
 
   // Rule: 2-hour refund threshold
-  const timeUntilStart = booking.startTs - now;
-  const refundAmount =
-    timeUntilStart >= REFUND_FULL_WINDOW_MS
-      ? booking.cost
-      : Math.floor(booking.cost * 0.5);
+  const { refundAmount } = getRefundPreview(booking, now);
 
   const refundEntry = {
     id: generateId('led'),

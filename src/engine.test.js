@@ -8,6 +8,7 @@ import {
   createOffer,
   getBalance,
   getAverageRating,
+  getRefundPreview,
   assertLedgerReconciles,
 } from './engine.js';
 
@@ -200,7 +201,7 @@ test('Complete after start time credits the mentor', () => {
     booked.state,
     'm2',
     booked.booking.id,
-    BASE_NOW + 5 * HOUR_MS
+    booked.booking.startTs
   );
   assert.equal(completed.ok, true);
   assert.equal(getBalance(completed.state, 'm2'), mentorBefore + 3);
@@ -299,6 +300,19 @@ test('Reconciliation holds after every step in a multi-step lifecycle', () => {
   assert.equal(rateRes.ok, true);
   state = rateRes.state;
   assertLedgerReconciles(state);
+});
+
+// 15. getRefundPreview matches 2-hour refund rule
+test('getRefundPreview returns full refund at >= 2h and floor(50%) under 2h', () => {
+  const sampleBooking = { cost: 3, startTs: BASE_NOW + 5 * HOUR_MS };
+  const fullPreview = getRefundPreview(sampleBooking, BASE_NOW);
+  assert.equal(fullPreview.isFullRefund, true);
+  assert.equal(fullPreview.refundAmount, 3);
+
+  const lateBooking = { cost: 3, startTs: BASE_NOW + 1 * HOUR_MS };
+  const halfPreview = getRefundPreview(lateBooking, BASE_NOW);
+  assert.equal(halfPreview.isFullRefund, false);
+  assert.equal(halfPreview.refundAmount, 1);
 });
 
 console.log(`\nAll ${passed} engine tests passed.`);

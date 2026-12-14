@@ -641,7 +641,10 @@ a:hover {
   border: 1px solid var(--ink);
   border-radius: var(--radius);
   box-shadow: var(--shadow-ink);
-  padding: 1.75rem 1.2rem 1.15rem;
+  padding: 1.75rem 1.25rem 1.15rem;
+  min-width: 268px;
+  width: fit-content;
+  max-width: 100%;
   transform: rotate(-2deg);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
@@ -673,17 +676,19 @@ a:hover {
 .lanyard-name {
   font-family: var(--font-display);
   font-variation-settings: "SOFT" 40, "opsz" 48;
-  font-size: 1.3rem;
+  font-size: clamp(1.05rem, 3.2vw, 1.25rem);
   font-weight: 700;
   color: var(--ink);
+  white-space: nowrap;
   margin-bottom: 0.25rem;
 }
 
 .lanyard-id {
   font-family: var(--font-mono);
-  font-size: 0.92rem;
+  font-size: clamp(0.78rem, 2.4vw, 0.88rem);
   font-weight: 600;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 /* Departures Board (dark --ink panel with ochre split-flap rows) */
@@ -942,7 +947,7 @@ a:hover {
   }
 
   .hero-right-cluster {
-    grid-template-columns: 0.9fr 1.1fr;
+    grid-template-columns: auto minmax(240px, 1fr);
     align-items: start;
   }
 
@@ -967,4 +972,550 @@ a:hover {
   .punch-hole--filled {
     animation: none;
   }
+}
+
+/* =========================================================
+   Marketplace: Filter Bar & Index Card Grid
+   ========================================================= */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-title {
+  font-size: clamp(1.75rem, 4vw, 2.3rem);
+  margin: 0;
+}
+
+.filter-bar {
+  background-color: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+.filter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.88rem;
+}
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem 1.15rem;
+}
+
+.offer-title {
+  font-size: 1.18rem;
+  margin: 0 0 0.25rem;
+}
+
+.offer-mentor {
+  font-size: 0.9rem;
+  color: var(--ink);
+  margin-bottom: 0.75rem;
+}
+
+.offer-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.88rem;
+}
+
+.offer-rating {
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.badge-fully-booked {
+  border-color: var(--error);
+  color: var(--error);
+  background-color: var(--card);
+}
+
+@media (min-width: 640px) {
+  .filter-grid {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  }
+
+  .offers-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .offers-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* =========================================================
+   SlotPicker: Bottom Sheet (mobile) / Centered Modal (>= 640px)
+   ========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background-color: rgba(30, 42, 43, 0.52);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-height: 88vh;
+  background-color: var(--card);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: var(--shadow-ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--paper);
+}
+
+.modal-body {
+  padding: 1rem 1.2rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0.9rem 1.2rem;
+  border-top: 1px solid var(--rule);
+  background-color: var(--paper);
+}
+
+.slot-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.slot-day-title {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--pine);
+}
+
+.slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.slot-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.slot-option:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.slot-option--selected {
+  border-color: var(--pine);
+  box-shadow: 2px 2px 0 var(--pine);
+  background-color: var(--card);
+}
+
+.slot-option--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.modal-error {
+  border: 1px solid var(--error);
+  border-left: 5px solid var(--error);
+  background-color: var(--paper);
+  color: var(--error);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.stamp-confirmed {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border: 2px dashed var(--ochre);
+  border-radius: var(--radius);
+  background-color: var(--paper);
+  color: var(--ink);
+  transform: rotate(-1.5deg);
+}
+
+.confirm-details {
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 1.25rem;
+  }
+
+  .modal-sheet {
+    max-width: 540px;
+    border-radius: var(--radius);
+  }
+}
+
+/* =========================================================
+   Wallet: PunchCard Summary & Passbook Ledger
+   ========================================================= */
+.wallet-top-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+  align-items: stretch;
+}
+
+.reconcile-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.reconcile-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  padding: 0.65rem 0.8rem;
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.reconcile-ok {
+  border-color: var(--pine);
+  color: var(--pine);
+}
+
+.reconcile-err {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.passbook-card {
+  background-color: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--ochre);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.2rem;
+}
+
+.passbook-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.passbook-table th,
+.passbook-table td {
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+
+.passbook-table th {
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: var(--ink);
+  border-bottom: 2px solid var(--rule);
+}
+
+.amount-neg {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--error);
+}
+
+.amount-pos {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--pine);
+}
+
+@media (min-width: 768px) {
+  .wallet-top-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Under 640px: each passbook row becomes a stacked card */
+@media (max-width: 639px) {
+  .passbook-table thead {
+    display: none;
+  }
+
+  .passbook-table,
+  .passbook-table tbody,
+  .passbook-table tr,
+  .passbook-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .passbook-table tr {
+    background-color: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 0.7rem 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .passbook-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .passbook-table td:last-child {
+    border-bottom: none;
+  }
+
+  .passbook-table td::before {
+    content: attr(data-label);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+
+/* =========================================================
+   Step 0 & Step 1/2 Additions: Own Offer, Muted Slot,
+   My Sessions, Mentor Desk, Ledger Check Badge
+   ========================================================= */
+.btn-outline-own {
+  background-color: transparent;
+  color: var(--ochre);
+  border-color: var(--ochre);
+  box-shadow: none;
+}
+
+.btn-outline-own:hover {
+  background-color: var(--paper);
+  box-shadow: 2px 2px 0 var(--ochre);
+}
+
+.slot-option--muted {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.tab-btn {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.42rem 0.85rem;
+  background-color: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.tab-btn:hover {
+  border-color: var(--ink);
+}
+
+.tab-btn.active {
+  background-color: var(--pine);
+  color: var(--card);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.sessions-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.4rem 1.15rem;
+}
+
+@media (min-width: 768px) {
+  .sessions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cancel-confirm-box {
+  margin-top: 0.85rem;
+  padding: 0.8rem 0.9rem;
+  background-color: var(--paper);
+  border: 1px solid var(--ochre);
+  border-left: 4px solid var(--ochre);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+}
+
+.rating-box {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.star-group {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.star-btn {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.star-btn.active {
+  background-color: var(--ochre);
+  color: var(--card);
+  border-color: var(--ink);
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--pine);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Mentor Desk */
+.mentor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.slot-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.ledger-check-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--pine);
+  color: var(--pine);
+  background-color: var(--card);
+}
+
+.ledger-check-badge--err {
+  border-color: var(--error);
+  color: var(--error);
 }

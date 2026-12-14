@@ -1,3 +1,4 @@
+const FIFTEEN_MIN_MS = 15 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -12,10 +13,14 @@ export const CATEGORIES = [
   'Writing & Rhetoric',
 ];
 
+function roundTo15Min(ts) {
+  return Math.round(ts / FIFTEEN_MIN_MS) * FIFTEEN_MIN_MS;
+}
+
 /**
  * Build deterministic-relative seed data anchored to `now` so all future
- * slots, 1h/5h refund test slots, overlapping slots, and past-start
- * completable bookings remain valid regardless of when the app is opened.
+ * slots (rounded to 15-minute marks), 1h/5h refund test slots, overlapping
+ * slots, and past-start completable bookings remain valid.
  */
 export function createSeedState(now = Date.now()) {
   const members = [
@@ -28,8 +33,12 @@ export function createSeedState(now = Date.now()) {
   ];
 
   // Past-start booked sessions so mentors can immediately test "Mark Completed"
-  const pastSlot1Start = now - 2 * HOUR_MS;
-  const pastSlot2Start = now - 1 * HOUR_MS;
+  const pastSlot1Start = roundTo15Min(now - 2 * HOUR_MS);
+  const pastSlot2Start = roundTo15Min(now - 1 * HOUR_MS);
+
+  // Guaranteed ~1h (< 2h) and ~5h (> 2h) rounded anchors for refund & overlap tests
+  const soon1h = roundTo15Min(now + 1 * HOUR_MS);
+  const later5h = roundTo15Min(now + 5 * HOUR_MS);
 
   const offers = [
     {
@@ -43,9 +52,9 @@ export function createSeedState(now = Date.now()) {
       ratings: [5, 5, 4],
       slots: [
         { id: 'slot-1-past', startTs: pastSlot1Start, bookingId: 'SS-104A2' },
-        { id: 'slot-1-1h', startTs: now + 1 * HOUR_MS, bookingId: null },
-        { id: 'slot-1-5h', startTs: now + 5 * HOUR_MS, bookingId: null },
-        { id: 'slot-1-d1', startTs: now + 1 * DAY_MS + 2 * HOUR_MS, bookingId: null },
+        { id: 'slot-1-1h', startTs: soon1h, bookingId: null },
+        { id: 'slot-1-5h', startTs: later5h, bookingId: null },
+        { id: 'slot-1-d1', startTs: roundTo15Min(now + 1 * DAY_MS + 2 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -59,9 +68,9 @@ export function createSeedState(now = Date.now()) {
       ratings: [5, 4],
       slots: [
         // Overlaps with off-1's 1h and 5h slots for overlap testing
-        { id: 'slot-2-1h', startTs: now + 1 * HOUR_MS + 15 * 60 * 1000, bookingId: null },
-        { id: 'slot-2-5h', startTs: now + 5 * HOUR_MS, bookingId: null },
-        { id: 'slot-2-d2', startTs: now + 2 * DAY_MS + 3 * HOUR_MS, bookingId: null },
+        { id: 'slot-2-1h', startTs: soon1h + FIFTEEN_MIN_MS, bookingId: null },
+        { id: 'slot-2-5h', startTs: later5h, bookingId: null },
+        { id: 'slot-2-d2', startTs: roundTo15Min(now + 2 * DAY_MS + 3 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -74,8 +83,8 @@ export function createSeedState(now = Date.now()) {
       cost: 2,
       ratings: [5],
       slots: [
-        { id: 'slot-3-d1', startTs: now + 1 * DAY_MS + 4 * HOUR_MS, bookingId: null },
-        { id: 'slot-3-d3', startTs: now + 3 * DAY_MS + 1 * HOUR_MS, bookingId: null },
+        { id: 'slot-3-d1', startTs: roundTo15Min(now + 1 * DAY_MS + 4 * HOUR_MS), bookingId: null },
+        { id: 'slot-3-d3', startTs: roundTo15Min(now + 3 * DAY_MS + 1 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -88,9 +97,9 @@ export function createSeedState(now = Date.now()) {
       cost: 3,
       ratings: [4, 5, 5],
       slots: [
-        { id: 'slot-4-1h', startTs: now + 1 * HOUR_MS + 30 * 60 * 1000, bookingId: null },
-        { id: 'slot-4-d2', startTs: now + 2 * DAY_MS + 6 * HOUR_MS, bookingId: null },
-        { id: 'slot-4-d5', startTs: now + 5 * DAY_MS + 2 * HOUR_MS, bookingId: null },
+        { id: 'slot-4-1h', startTs: soon1h + 2 * FIFTEEN_MIN_MS, bookingId: null },
+        { id: 'slot-4-d2', startTs: roundTo15Min(now + 2 * DAY_MS + 6 * HOUR_MS), bookingId: null },
+        { id: 'slot-4-d5', startTs: roundTo15Min(now + 5 * DAY_MS + 2 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -104,8 +113,8 @@ export function createSeedState(now = Date.now()) {
       ratings: [5, 5],
       slots: [
         { id: 'slot-5-past', startTs: pastSlot2Start, bookingId: 'SS-208B4' },
-        { id: 'slot-5-5h', startTs: now + 5 * HOUR_MS + 30 * 60 * 1000, bookingId: null },
-        { id: 'slot-5-d2', startTs: now + 2 * DAY_MS + 1 * HOUR_MS, bookingId: null },
+        { id: 'slot-5-5h', startTs: later5h + 2 * FIFTEEN_MIN_MS, bookingId: null },
+        { id: 'slot-5-d2', startTs: roundTo15Min(now + 2 * DAY_MS + 1 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -118,8 +127,8 @@ export function createSeedState(now = Date.now()) {
       cost: 4,
       ratings: [4, 4, 5],
       slots: [
-        { id: 'slot-6-d1', startTs: now + 1 * DAY_MS + 6 * HOUR_MS, bookingId: null },
-        { id: 'slot-6-d4', startTs: now + 4 * DAY_MS + 2 * HOUR_MS, bookingId: null },
+        { id: 'slot-6-d1', startTs: roundTo15Min(now + 1 * DAY_MS + 6 * HOUR_MS), bookingId: null },
+        { id: 'slot-6-d4', startTs: roundTo15Min(now + 4 * DAY_MS + 2 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -132,8 +141,8 @@ export function createSeedState(now = Date.now()) {
       cost: 1,
       ratings: [5],
       slots: [
-        { id: 'slot-7-d1', startTs: now + 1 * DAY_MS + 8 * HOUR_MS, bookingId: null },
-        { id: 'slot-7-d3', startTs: now + 3 * DAY_MS + 5 * HOUR_MS, bookingId: null },
+        { id: 'slot-7-d1', startTs: roundTo15Min(now + 1 * DAY_MS + 8 * HOUR_MS), bookingId: null },
+        { id: 'slot-7-d3', startTs: roundTo15Min(now + 3 * DAY_MS + 5 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -146,8 +155,8 @@ export function createSeedState(now = Date.now()) {
       cost: 2,
       ratings: [],
       slots: [
-        { id: 'slot-8-d2', startTs: now + 2 * DAY_MS + 8 * HOUR_MS, bookingId: null },
-        { id: 'slot-8-d6', startTs: now + 6 * DAY_MS + 1 * HOUR_MS, bookingId: null },
+        { id: 'slot-8-d2', startTs: roundTo15Min(now + 2 * DAY_MS + 8 * HOUR_MS), bookingId: null },
+        { id: 'slot-8-d6', startTs: roundTo15Min(now + 6 * DAY_MS + 1 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -160,8 +169,8 @@ export function createSeedState(now = Date.now()) {
       cost: 3,
       ratings: [5, 4],
       slots: [
-        { id: 'slot-9-d3', startTs: now + 3 * DAY_MS + 2 * HOUR_MS, bookingId: null },
-        { id: 'slot-9-d5', startTs: now + 5 * DAY_MS + 4 * HOUR_MS, bookingId: null },
+        { id: 'slot-9-d3', startTs: roundTo15Min(now + 3 * DAY_MS + 2 * HOUR_MS), bookingId: null },
+        { id: 'slot-9-d5', startTs: roundTo15Min(now + 5 * DAY_MS + 4 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -174,8 +183,8 @@ export function createSeedState(now = Date.now()) {
       cost: 2,
       ratings: [4, 5],
       slots: [
-        { id: 'slot-10-d1', startTs: now + 1 * DAY_MS + 10 * HOUR_MS, bookingId: null },
-        { id: 'slot-10-d4', startTs: now + 4 * DAY_MS + 4 * HOUR_MS, bookingId: null },
+        { id: 'slot-10-d1', startTs: roundTo15Min(now + 1 * DAY_MS + 10 * HOUR_MS), bookingId: null },
+        { id: 'slot-10-d4', startTs: roundTo15Min(now + 4 * DAY_MS + 4 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -188,8 +197,8 @@ export function createSeedState(now = Date.now()) {
       cost: 4,
       ratings: [5],
       slots: [
-        { id: 'slot-11-d2', startTs: now + 2 * DAY_MS + 10 * HOUR_MS, bookingId: null },
-        { id: 'slot-11-d6', startTs: now + 6 * DAY_MS + 3 * HOUR_MS, bookingId: null },
+        { id: 'slot-11-d2', startTs: roundTo15Min(now + 2 * DAY_MS + 10 * HOUR_MS), bookingId: null },
+        { id: 'slot-11-d6', startTs: roundTo15Min(now + 6 * DAY_MS + 3 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -202,8 +211,8 @@ export function createSeedState(now = Date.now()) {
       cost: 5,
       ratings: [5, 5, 5],
       slots: [
-        { id: 'slot-12-d3', startTs: now + 3 * DAY_MS + 7 * HOUR_MS, bookingId: null },
-        { id: 'slot-12-d6', startTs: now + 6 * DAY_MS + 5 * HOUR_MS, bookingId: null },
+        { id: 'slot-12-d3', startTs: roundTo15Min(now + 3 * DAY_MS + 7 * HOUR_MS), bookingId: null },
+        { id: 'slot-12-d6', startTs: roundTo15Min(now + 6 * DAY_MS + 5 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -216,8 +225,8 @@ export function createSeedState(now = Date.now()) {
       cost: 1,
       ratings: [4],
       slots: [
-        { id: 'slot-13-d4', startTs: now + 4 * DAY_MS + 6 * HOUR_MS, bookingId: null },
-        { id: 'slot-13-d7', startTs: now + 6 * DAY_MS + 20 * HOUR_MS, bookingId: null },
+        { id: 'slot-13-d4', startTs: roundTo15Min(now + 4 * DAY_MS + 6 * HOUR_MS), bookingId: null },
+        { id: 'slot-13-d7', startTs: roundTo15Min(now + 6 * DAY_MS + 20 * HOUR_MS), bookingId: null },
       ],
     },
     {
@@ -230,8 +239,8 @@ export function createSeedState(now = Date.now()) {
       cost: 2,
       ratings: [5, 4],
       slots: [
-        { id: 'slot-14-d1', startTs: now + 1 * DAY_MS + 12 * HOUR_MS, bookingId: null },
-        { id: 'slot-14-d5', startTs: now + 5 * DAY_MS + 6 * HOUR_MS, bookingId: null },
+        { id: 'slot-14-d1', startTs: roundTo15Min(now + 1 * DAY_MS + 12 * HOUR_MS), bookingId: null },
+        { id: 'slot-14-d5', startTs: roundTo15Min(now + 5 * DAY_MS + 6 * HOUR_MS), bookingId: null },
       ],
     },
   ];

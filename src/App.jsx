@@ -2,7 +2,10 @@ import { HashRouter, Routes, Route } from 'react-router-dom';
 import { StoreProvider } from './store.jsx';
 import Layout from './components/Layout.jsx';
 import LandingPage from './pages/LandingPage.jsx';
-import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import Marketplace from './pages/Marketplace.jsx';
+import Wallet from './pages/Wallet.jsx';
+import MySessions from './pages/MySessions.jsx';
+import MentorDesk from './pages/MentorDesk.jsx';
 
 export default function App() {
   return (
@@ -11,42 +14,10 @@ export default function App() {
         <Layout>
           <Routes>
             <Route path="/" element={<LandingPage />} />
-            <Route
-              path="/marketplace"
-              element={
-                <PlaceholderPage
-                  title="Marketplace"
-                  description="Browse skill offers by category, level, and open time slots."
-                />
-              }
-            />
-            <Route
-              path="/wallet"
-              element={
-                <PlaceholderPage
-                  title="Wallet"
-                  description="Inspect your derived credit balance and full transaction ledger."
-                />
-              }
-            />
-            <Route
-              path="/sessions"
-              element={
-                <PlaceholderPage
-                  title="My Sessions"
-                  description="Manage upcoming bookings, cancellations, and post-session ratings."
-                />
-              }
-            />
-            <Route
-              path="/mentor"
-              element={
-                <PlaceholderPage
-                  title="Mentor Desk"
-                  description="Publish new skill offers and mark completed teaching sessions."
-                />
-              }
-            />
+            <Route path="/marketplace" element={<Marketplace />} />
+            <Route path="/wallet" element={<Wallet />} />
+            <Route path="/sessions" element={<MySessions />} />
+            <Route path="/mentor" element={<MentorDesk />} />
           </Routes>
         </Layout>
       </HashRouter>
